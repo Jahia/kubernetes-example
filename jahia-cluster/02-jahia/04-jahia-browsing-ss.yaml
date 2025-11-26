@@ -1,0 +1,62 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jahia-browsing
+  labels:
+    app: jahia-browsing
+    type: local
+    component: jahia
+    part-of: jahia-demo
+spec:
+  serviceName: jahia-browsing
+  replicas: 3
+  selector:
+    matchLabels:
+      app: jahia-browsing
+  template:
+    metadata:
+      labels:
+        app: jahia-browsing
+    spec:
+      containers:
+        - name: jahia-browsing
+          image: jahia/jahia-ee:8.2.1.0
+          ports:
+            - name: jahia-browsing
+              containerPort: 8080
+          env:
+            - name: DB_VENDOR
+              value: "mariadb"
+            - name: DB_HOST
+              value: "jahia-mariadb.jahia.svc.cluster.local"
+            - name: DB_NAME
+              value: "jahia"
+            - name: DB_USER
+              value: "root"
+            - name: DB_PASS
+              value: "password"
+            - name: CLUSTER_ENABLED
+              value: "true"
+            - name: PROCESSING_SERVER
+              value: "false"
+            - name: JAHIA_LICENSE
+              value: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+            - name: jahia_cfg_cluster.node.serverId
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CATALINA_OPTS
+              value: -DjvmRoute=$(jahia_cfg_cluster.node.serverId)
+          volumeMounts:
+            - name: jahia-storage
+              mountPath: /var/jahia
+  volumeClaimTemplates:
+  - metadata:
+      name: jahia-storage
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 5Gi
+      storageClassName: standard

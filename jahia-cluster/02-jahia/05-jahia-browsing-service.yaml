@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jahia-browsing
+  labels:
+    app: jahia-browsing
+    type: local
+    component: jahia
+    part-of: jahia-demo
+spec:
+  selector:
+    app: jahia-browsing
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080

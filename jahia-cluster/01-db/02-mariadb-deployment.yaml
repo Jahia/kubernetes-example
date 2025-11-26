@@ -1,0 +1,42 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jahia-mariadb
+  labels:
+    type: local
+    component: database
+    part-of: jahia-demo
+spec:
+  selector:
+    matchLabels:
+      app: jahia-mariadb
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: jahia-mariadb
+        type: local
+        component: database
+        part-of: jahia-demo
+    spec:
+      containers:
+      - image: mariadb:10.11.15
+        name: jahia-mariadb
+        env:
+          # Use secret in real usage
+        - name: MARIADB_ROOT_PASSWORD
+          value: password
+        ports:
+        - containerPort: 3306
+          name: jahia-mariadb
+        volumeMounts:
+        - name: jahia-mariadb-persistent-storage
+          mountPath: /var/lib/mysql
+        args:
+          - --max-allowed-packet=1G
+      volumes:
+      - name: jahia-mariadb-persistent-storage
+        persistentVolumeClaim:
+          claimName: jahia-mariadb-pv-claim

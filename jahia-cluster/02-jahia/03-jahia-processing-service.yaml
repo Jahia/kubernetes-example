@@ -1,0 +1,18 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jahia-processing
+  labels:
+    type: local
+    component: jahia
+    part-of: jahia-demo
+spec:
+  type: NodePort
+  ports:
+  - name: jahia-processing
+    port: 8080
+    targetPort: 8080
+  selector:
+    app: jahia-processing
+
